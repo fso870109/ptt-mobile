@@ -23,6 +23,7 @@ object ApiErrors {
         "too_many" -> fallback.ifBlank { "回報過於頻繁，請一小時後再試" }
         "too_large" -> fallback.ifBlank { "截圖請壓縮到約 300KB 以內" }
         "wrong_password" -> fallback.ifBlank { "密碼錯誤" }
+        "device_key_invalid" -> fallback.ifBlank { "刷臉／指紋登入已失效，請用密碼登入後再重新開啟" }
         "last_admin" -> fallback.ifBlank { "你是此公司最後一位管理員，請先指定其他管理員" }
         "platform_admin" -> fallback.ifBlank { "平台管理員請聯絡營運者處理帳號" }
         else -> fallback.ifBlank { error }
@@ -48,8 +49,31 @@ class ApiClient(private val http: OkHttpClient = defaultClient()) {
         return LoginResult(token, json.getJSONObject("user"))
     }
 
-    fun logout(baseUrl: String, token: String) {
-        try { request(baseUrl, "POST", "/api/logout", JSONObject(), token) } catch (_: Exception) {}
+    fun logout(baseUrl: String, token: String, deviceKeyId: String = "") {
+        val body = JSONObject(); if (deviceKeyId.isNotBlank()) body.put("deviceKeyId", deviceKeyId)
+        try { request(baseUrl, "POST", "/api/logout", body, token) } catch (_: Exception) {}
+    }
+
+    data class DeviceKey(val id: String, val token: String)
+
+    /** 開啟刷臉／指紋登入：向伺服器要一把裝置金鑰（只回傳一次，伺服器只存雜湊） */
+    fun createDeviceKey(baseUrl: String, token: String, name: String): DeviceKey {
+        val json = request(baseUrl, "POST", "/api/me/device-keys", JSONObject().put("name", name), token)
+        val t = json.optString("deviceToken"); val id = json.optJSONObject("deviceKey")?.optString("id").orEmpty()
+        if (t.isBlank() || id.isBlank()) throw ApiError(200, "no_token", "伺服器沒有回傳裝置金鑰")
+        return DeviceKey(id, t)
+    }
+
+    fun deleteDeviceKey(baseUrl: String, token: String, id: String) {
+        try { request(baseUrl, "DELETE", "/api/me/device-keys/$id", null, token) } catch (_: Exception) {}
+    }
+
+    /** 刷臉／指紋通過後，用裝置金鑰換新的登入 */
+    fun deviceLogin(baseUrl: String, deviceToken: String): LoginResult {
+        val json = request(baseUrl, "POST", "/api/login/device", JSONObject().put("deviceToken", deviceToken), null)
+        val token = json.optString("token")
+        if (token.isBlank()) throw ApiError(200, "no_token", "伺服器沒有回傳 token")
+        return LoginResult(token, json.getJSONObject("user"))
     }
 
     fun me(baseUrl: String, token: String): JSONObject = request(baseUrl, "GET", "/api/me", null, token)
@@ -128,6 +152,7 @@ class ApiClient(private val http: OkHttpClient = defaultClient()) {
         val media = "application/json; charset=utf-8".toMediaType()
         when (method) {
             "POST" -> builder.post((json ?: JSONObject()).toString().toRequestBody(media))
+            "DELETE" -> builder.delete()
             else -> builder.get()
         }
         http.newCall(builder.build()).execute().use { resp ->

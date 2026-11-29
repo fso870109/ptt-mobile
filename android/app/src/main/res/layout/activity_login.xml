@@ -36,6 +36,27 @@
             android:textColor="@color/muted"
             android:textSize="14sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bioBtn"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_marginBottom="8dp"
+            android:text="刷臉／指紋登入"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/bioHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:gravity="center"
+            android:text="或在下面輸入密碼登入"
+            android:textColor="@color/muted"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
         <EditText
             android:id="@+id/serverUrl"
             android:layout_width="match_parent"

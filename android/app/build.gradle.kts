@@ -11,8 +11,8 @@ android {
         applicationId = "app.ptt.mobile"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "0.5.2"
+        versionCode = 9
+        versionName = "0.5.3"
     }
 
     val ksPath = System.getenv("GEELO_KEYSTORE_FILE")
@@ -78,6 +78,8 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // 語音壓縮 Opus（純 Java，BSD 授權，不需要 NDK）
     implementation("io.github.jaredmdobson:concentus:1.0.2")
+    // 刷臉／指紋登入（只在手機上比對，資料不離開手機）
+    implementation("androidx.biometric:biometric:1.1.0")
     testImplementation("junit:junit:4.13.2")
 }
 

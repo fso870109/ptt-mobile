@@ -227,7 +227,11 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             val prefs = engine.prefs
             val url = prefs.serverUrl
             val token = prefs.token
-            thread { ApiClient().logout(url, token) }
+            // 登出：刷臉／指紋登入也一起關掉（伺服器撤銷裝置金鑰、手機刪除 Keystore 金鑰）
+            val bio = app.ptt.mobile.security.BiometricLogin(this)
+            val keyId = if (bio.enabled) bio.deviceKeyId else ""
+            bio.clear()
+            thread { ApiClient().logout(url, token, keyId) }
             PttService.stop(this)
             engine.disconnect(clearAuth = true)
             goLogin()
@@ -574,8 +578,37 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         return engine.state.channels.any { it.myRole == "supervisor" }
     }
 
+    /** 設定 → 刷臉／指紋登入：開或關 */
+    private fun showBioSettings() {
+        val bio = app.ptt.mobile.security.BiometricLogin(this)
+        val prefs = engine.prefs
+        val core = app.ptt.mobile.security.BioCore
+        if (bio.enabled) {
+            BioUi.bigDialog(this, "刷臉／指紋登入：開啟中", "登入畫面可以刷臉或指紋登入，不用打密碼。\n\n要關掉嗎？關掉後下次要用密碼登入。")
+                .setPositiveButton("關閉刷臉／指紋登入") { _, _ ->
+                    val keyId = bio.deviceKeyId; val url = prefs.serverUrl; val token = prefs.token
+                    bio.clear()
+                    thread { ApiClient().deleteDeviceKey(url, token, keyId) }
+                    Toast.makeText(this, "已關閉刷臉／指紋登入", Toast.LENGTH_LONG).show()
+                }
+                .setNegativeButton("不要改", null).show()
+            return
+        }
+        when (val av = bio.availability()) {
+            app.ptt.mobile.security.BioCore.Avail.READY -> BioUi.bigDialog(this, "開啟刷臉／指紋登入？", core.TEXT_OFFER)
+                .setPositiveButton("開啟") { _, _ -> BioUi.enable(this, ApiClient(), bio, prefs.serverUrl, prefs.company, prefs.username, prefs.token) {} }
+                .setNegativeButton("取消", null).show()
+            app.ptt.mobile.security.BioCore.Avail.NONE_ENROLLED -> BioUi.bigDialog(this, "還沒設定指紋或臉部", core.availText(av))
+                .setPositiveButton("前往手機設定") { _, _ -> BioUi.openEnroll(this) }
+                .setNegativeButton("取消", null).show()
+            else -> BioUi.bigDialog(this, "無法使用刷臉／指紋登入", core.availText(av)).setPositiveButton("知道了", null).show()
+        }
+    }
+
     private fun showSettings() {
-        val items = mutableListOf("講話方式（按住／鎖定／聲控）", "回報問題", "通話紀錄", "掃描邀請碼", "輸入邀請碼", "外觀")
+        val bioOn = app.ptt.mobile.security.BiometricLogin(this).enabled
+        val bioItem = "刷臉／指紋登入（目前：" + (if (bioOn) "開啟" else "關閉") + "）"
+        val items = mutableListOf("講話方式（按住／鎖定／聲控）", bioItem, "回報問題", "通話紀錄", "掃描邀請碼", "輸入邀請碼", "外觀")
         if (canCreateInvite()) items.add("產生頻道邀請")
         items.addAll(listOf("隱私權政策", "服務條款", "刪除帳號說明", "刪除我的帳號"))
         AlertDialog.Builder(this)
@@ -583,6 +616,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             .setItems(items.toTypedArray()) { _, which ->
                 when (items[which]) {
                     "講話方式（按住／鎖定／聲控）" -> showTalkModeDialog()
+                    bioItem -> showBioSettings()
                     "回報問題" -> showReportDialog()
                     "通話紀錄" -> showCallLogs()
                     "掃描邀請碼" -> startQrScan()
@@ -942,6 +976,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
                         runOnUiThread {
                             Toast.makeText(this, "帳號已刪除", Toast.LENGTH_SHORT).show()
                             PttService.stop(this)
+                            app.ptt.mobile.security.BiometricLogin(this).clear()
                             engine.disconnect(clearAuth = true)
                             goLogin()
                         }
