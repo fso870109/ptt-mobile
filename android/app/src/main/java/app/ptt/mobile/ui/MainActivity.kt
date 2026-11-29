@@ -654,6 +654,19 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             setOnCheckedChangeListener { _, on -> engine.prefs.cueTones = on; if (on) engine.cue("permit") }
         }
         root.addView(cueBox)
+        val dataBox = android.widget.CheckBox(this).apply {
+            text = "省流量（壓縮聲音，行動網路用量少約 93%）\n" + engine.codecText
+            textSize = 16f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
+            minHeight = dp(48)
+            isChecked = engine.prefs.saveData
+            setOnCheckedChangeListener { v, on ->
+                engine.prefs.saveData = on
+                engine.forceReconnect(if (on) "codec on" else "codec off")
+                (v as android.widget.CheckBox).text = "省流量（壓縮聲音，行動網路用量少約 93%）\n" + (if (on) "重新連線後啟用" else "目前：未壓縮（約 256 kbps）")
+            }
+        }
+        root.addView(dataBox)
         val sensLabel = TextView(this).apply { textSize = 15f; setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text)) }
         fun setSensText(v: Int) { sensLabel.text = "聲控靈敏度：$v（越大越容易觸發）" }
         setSensText(engine.prefs.voxSens)

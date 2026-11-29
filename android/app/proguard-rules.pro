@@ -11,3 +11,4 @@
 -keep class okio.** { *; }
 -keep class com.google.zxing.** { *; }
 -keep class com.journeyapps.barcodescanner.** { *; }
+-keep class io.github.jaredmdobson.concentus.** { *; }

@@ -12,6 +12,9 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import app.ptt.mobile.audio.OpusFraming
+import app.ptt.mobile.audio.OpusStreamDecoder
+import app.ptt.mobile.audio.OpusStreamEncoder
 import app.ptt.mobile.audio.PcmPlayer
 import app.ptt.mobile.audio.PcmRecorder
 import app.ptt.mobile.loc.LocationReporter
@@ -42,6 +45,18 @@ class PttEngine private constructor(private val app: Context) {
     private val api = ApiClient()
     private val ws = WsClient()
     private val recorder = PcmRecorder()
+    // 語音壓縮：連線時跟伺服器談好；舊伺服器沒回 audio 就一律 PCM
+    @Volatile private var rxOpus = false
+    @Volatile private var txOpusServer = false
+    @Volatile private var txOpusActive = false
+    private val encLock = Any()
+    private var encoder: OpusStreamEncoder? = null
+    private val decoders = HashMap<Int, OpusStreamDecoder>()
+    val codecText: String get() = when {
+        !prefs.saveData -> "目前：未壓縮（約 256 kbps）"
+        rxOpus || txOpusServer -> "目前：已壓縮（約 17 kbps，省約 93% 流量）"
+        else -> "目前：連線後啟用"
+    }
     private val player = PcmPlayer()
     private val main = Handler(Looper.getMainLooper())
     private val am = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -183,6 +198,10 @@ class PttEngine private constructor(private val app: Context) {
                 EventLog.add("ws", "open, hello+resume")
                 val hello = org.json.JSONObject().put("t", "hello").put("token", token)
                 if (prefs.channel.isNotBlank()) hello.put("resume", org.json.JSONObject().put("channel", prefs.channel))
+                val audio = org.json.JSONObject()
+                if (prefs.saveData) audio.put("codecs", org.json.JSONArray().put("opus").put("pcm")).put("tx", "opus")
+                else audio.put("codecs", org.json.JSONArray().put("pcm")).put("tx", "pcm")
+                hello.put("audio", audio)
                 ws.sendJson(hello)
                 main.removeCallbacks(pingTick)
                 main.post(pingTick)
@@ -497,7 +516,7 @@ class PttEngine private constructor(private val app: Context) {
     private fun onMicFrame(pcm: ByteArray) {
         val st = state
         if (st.pressing && st.granted && ws.isOpen) {
-            ws.sendBinary(pcm)
+            sendAudio(pcm)
         } else if (st.pressing && !st.granted) {
             synchronized(pending) {
                 pending.add(pcm)
@@ -616,7 +635,11 @@ class PttEngine private constructor(private val app: Context) {
         main.removeCallbacks(talkTick)
         talkStartedAt = 0
         val was = state.pressing
-        if (sendStop && was && ws.isOpen) ws.sendJson("t" to "ptt_stop")
+        val tail = synchronized(encLock) { val t = if (state.granted) encoder?.flush() else null; encoder = null; txOpusActive = false; t }
+        if (sendStop && was && ws.isOpen) {
+            if (!tail.isNullOrEmpty()) ws.sendBinary(OpusFraming.frame(tail)) // 講完把不滿 20ms 的尾巴送出
+            ws.sendJson("t" to "ptt_stop")
+        }
         synchronized(pending) { pending.clear() }
         state = state.copy(pressing = false, granted = false, locked = false)
         releaseMicIfIdle()
@@ -626,8 +649,21 @@ class PttEngine private constructor(private val app: Context) {
     private fun handleBinary(data: ByteArray) {
         if (data.size < 4) return
         val sid = ByteBuffer.wrap(data, 0, 4).order(ByteOrder.BIG_ENDIAN).int
+        if (rxOpus) {
+            val pkts = OpusFraming.parse(data, 4) ?: return
+            val pcm = synchronized(decoders) { decoders.getOrPut(sid) { OpusStreamDecoder() }.decode(pkts) }
+            if (pcm.isNotEmpty()) player.play(sid, pcm)
+            return
+        }
         val pcm = data.copyOfRange(4, data.size)
         player.play(sid, pcm)
+    }
+
+    /** 送出一包麥克風聲音（壓縮時湊滿 20ms 才送） */
+    private fun sendAudio(pcm: ByteArray) {
+        if (!txOpusActive) { ws.sendBinary(pcm); return }
+        val pkts = synchronized(encLock) { encoder?.push(pcm) } ?: run { ws.sendBinary(pcm); return }
+        if (pkts.isNotEmpty()) ws.sendBinary(OpusFraming.frame(pkts))
     }
 
     private fun handle(m: JSONObject) {
@@ -649,6 +685,11 @@ class PttEngine private constructor(private val app: Context) {
                 retry = 0
                 lastPong = System.currentTimeMillis()
                 EventLog.add("ws", "welcome resumed=" + m.optString("resumedChannel"))
+                val au = m.optJSONObject("audio")
+                rxOpus = prefs.saveData && au?.optString("rx") == "opus"
+                txOpusServer = prefs.saveData && au?.optString("tx") == "opus"
+                synchronized(decoders) { decoders.clear() }
+                EventLog.add("codec", "rx=" + (if (rxOpus) "opus" else "pcm") + " tx=" + (if (txOpusServer) "opus" else "pcm"))
                 val user = JsonX.user(m.getJSONObject("user"))
                 val channels = JsonX.channels(m.optJSONArray("channels"))
                 val dms = JsonX.dms(m.optJSONArray("dms"))
@@ -721,8 +762,12 @@ class PttEngine private constructor(private val app: Context) {
                     toFlush = pending.toList()
                     pending.clear()
                 }
+                synchronized(encLock) {
+                    txOpusActive = txOpusServer && m.optString("codec") == "opus"
+                    encoder = if (txOpusActive) OpusStreamEncoder() else null
+                }
                 publish(state.copy(granted = true).withPttLabel())
-                for (p in toFlush) ws.sendBinary(p)
+                for (p in toFlush) sendAudio(p)
                 vibrate(40)
                 if (state.talkKind != "vox") cue("permit")
             }
@@ -792,6 +837,7 @@ class PttEngine private constructor(private val app: Context) {
                 val cur = talks[conv]
                 if (cur != null && cur.streamId == sid) talks.remove(conv)
                 player.endStream(sid)
+                synchronized(decoders) { decoders.remove(sid) }
                 if (m.optString("from") != state.me?.id && conv == state.target?.conv() && m.has("lastTalk") && !m.isNull("lastTalk")) main.postDelayed({ cue("end") }, 250)
                 val lt = if (m.has("lastTalk") && !m.isNull("lastTalk")) JsonX.lastTalk(m.optJSONObject("lastTalk")) else null
                 if (lt != null) lastTalks[conv] = lt

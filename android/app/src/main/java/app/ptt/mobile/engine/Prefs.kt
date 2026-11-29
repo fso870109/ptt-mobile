@@ -43,6 +43,10 @@ class Prefs(ctx: Context) {
         set(v) { p.edit().putInt("voxSens", v.coerceIn(0, 100)).apply() }
 
     /** 提示音：拿到發言權「嗶嗶」、對方講完「嘟」 */
+    /** 省流量：語音用 Opus 壓縮（約 16 kbps，原本 256 kbps）；伺服器不支援時自動用 PCM */
+    var saveData: Boolean
+        get() = p.getBoolean("saveData", true)
+        set(v) { p.edit().putBoolean("saveData", v).apply() }
     var cueTones: Boolean
         get() = p.getBoolean("cueTones", true)
         set(v) { p.edit().putBoolean("cueTones", v).apply() }

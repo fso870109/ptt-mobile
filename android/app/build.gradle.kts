@@ -11,8 +11,8 @@ android {
         applicationId = "app.ptt.mobile"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.5.1"
+        versionCode = 8
+        versionName = "0.5.2"
     }
 
     val ksPath = System.getenv("GEELO_KEYSTORE_FILE")
@@ -76,4 +76,11 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("androidx.media:media:1.7.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // 語音壓縮 Opus（純 Java，BSD 授權，不需要 NDK）
+    implementation("io.github.jaredmdobson:concentus:1.0.2")
+    testImplementation("junit:junit:4.13.2")
+}
+
+tasks.withType<Test>().configureEach {
+    System.getProperty("opus.interop.dir")?.let { systemProperty("opus.interop.dir", it) }
 }
