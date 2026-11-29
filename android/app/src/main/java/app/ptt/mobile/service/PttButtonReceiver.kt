@@ -9,6 +9,7 @@ import app.ptt.mobile.engine.PttEngine
 
 /**
  * Catches OEM walkie-talkie PTT button broadcasts when the app / service is alive.
+ * 只接受明確的「按下／放開」；不明格式不再當成切換，避免被其他 App 遠端開麥克風。
  */
 class PttButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -37,8 +38,8 @@ class PttButtonReceiver : BroadcastReceiver() {
                     1 -> engine.pttDown("hw")
                     0 -> engine.pttUp("hw")
                     else -> {
-                        // unknown payload: treat as toggle
-                        engine.toggleLock("hw")
+                        // 看不懂的廣播一律忽略：以前會當成「切換鎖定講話」，
+                        // 等於任何 App 都能送一個廣播讓麥克風一直開著。
                     }
                 }
             }

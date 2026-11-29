@@ -645,6 +645,15 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             root.addView(b, lp)
             buttons.add(m to b)
         }
+        val cueBox = android.widget.CheckBox(this).apply {
+            text = "提示音（可以講時嗶一聲、對方講完嘟一聲）"
+            textSize = 16f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
+            minHeight = dp(48)
+            isChecked = engine.prefs.cueTones
+            setOnCheckedChangeListener { _, on -> engine.prefs.cueTones = on; if (on) engine.cue("permit") }
+        }
+        root.addView(cueBox)
         val sensLabel = TextView(this).apply { textSize = 15f; setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text)) }
         fun setSensText(v: Int) { sensLabel.text = "聲控靈敏度：$v（越大越容易觸發）" }
         setSensText(engine.prefs.voxSens)

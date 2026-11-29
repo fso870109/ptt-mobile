@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -723,6 +724,7 @@ class PttEngine private constructor(private val app: Context) {
                 publish(state.copy(granted = true).withPttLabel())
                 for (p in toFlush) ws.sendBinary(p)
                 vibrate(40)
+                if (state.talkKind != "vox") cue("permit")
             }
             "floor_denied" -> {
                 val reason = m.optString("reason")
@@ -741,6 +743,7 @@ class PttEngine private constructor(private val app: Context) {
                     "busy" -> {
                         publish(state.copy(pttMode = "busy", pttLabel = "${byName.ifBlank { "有人" }} 正在說話"))
                         vibrate(30)
+                        cue("busy")
                         main.postDelayed({ publish(state.withPttLabel()) }, 1500)
                     }
                     "offline" -> toast("${byName.ifBlank { "對方" }} 目前不在線（不保存錄音，無法留言）")
@@ -789,6 +792,7 @@ class PttEngine private constructor(private val app: Context) {
                 val cur = talks[conv]
                 if (cur != null && cur.streamId == sid) talks.remove(conv)
                 player.endStream(sid)
+                if (m.optString("from") != state.me?.id && conv == state.target?.conv() && m.has("lastTalk") && !m.isNull("lastTalk")) main.postDelayed({ cue("end") }, 250)
                 val lt = if (m.has("lastTalk") && !m.isNull("lastTalk")) JsonX.lastTalk(m.optJSONObject("lastTalk")) else null
                 if (lt != null) lastTalks[conv] = lt
                 if (m.optString("reason") == "preempted" && m.optString("from") != state.me?.id) {
@@ -1012,6 +1016,20 @@ class PttEngine private constructor(private val app: Context) {
     private fun publish(s: UiState) {
         state = s
         main.post { listeners.forEach { it.onState(s) } }
+    }
+
+    private var toneGen: ToneGenerator? = null
+    /** 對講機提示音：permit＝可以開始講、end＝對方講完、busy＝有人在講 */
+    fun cue(kind: String) {
+        if (!prefs.cueTones) return
+        try {
+            val tg = toneGen ?: ToneGenerator(AudioManager.STREAM_MUSIC, 60).also { toneGen = it }
+            when (kind) {
+                "permit" -> tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 140)
+                "busy" -> tg.startTone(ToneGenerator.TONE_SUP_BUSY, 300)
+                else -> tg.startTone(ToneGenerator.TONE_PROP_ACK, 120)
+            }
+        } catch (_: Exception) {}
     }
 
     private fun vibrate(ms: Long) {

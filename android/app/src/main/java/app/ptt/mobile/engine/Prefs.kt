@@ -42,6 +42,11 @@ class Prefs(ctx: Context) {
         get() = p.getInt("voxSens", 50).coerceIn(0, 100)
         set(v) { p.edit().putInt("voxSens", v.coerceIn(0, 100)).apply() }
 
+    /** 提示音：拿到發言權「嗶嗶」、對方講完「嘟」 */
+    var cueTones: Boolean
+        get() = p.getBoolean("cueTones", true)
+        set(v) { p.edit().putBoolean("cueTones", v).apply() }
+
     fun clearSession() {
         p.edit().remove("token").apply()
     }
