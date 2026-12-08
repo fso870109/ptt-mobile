@@ -11,6 +11,7 @@
 		BEEEA699759F477EA77E53C7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E23F7C15ED41CEA58AD898 /* AppDelegate.swift */; };
 		488B52EA640E43D9A1E3073E /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A410BBC92023441E94BF2D00 /* Models.swift */; };
 		B89053D088C84B36B133B189 /* ApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DFE5787606444AC9636EE71 /* ApiClient.swift */; };
+		C3A1E5F00D2B4C6E8F9A1B21 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A1E5F00D2B4C6E8F9A1B22 /* KeychainStore.swift */; };
 		15C947C19C7F4A96871ED177 /* WebSocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7416CAC51046D285F15260 /* WebSocketClient.swift */; };
 		F496AB35F05B4FA09BC5D573 /* PcmAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0EB940621FB4A6EB65EF973 /* PcmAudio.swift */; };
 		8A0467919C644A36984FF279 /* PttSystemChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 192BDFFDDCEB40D99202B5FA /* PttSystemChannel.swift */; };
@@ -26,6 +27,7 @@
 		16E23F7C15ED41CEA58AD898 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A410BBC92023441E94BF2D00 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		9DFE5787606444AC9636EE71 /* ApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiClient.swift; sourceTree = "<group>"; };
+		C3A1E5F00D2B4C6E8F9A1B22 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		FD7416CAC51046D285F15260 /* WebSocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketClient.swift; sourceTree = "<group>"; };
 		D0EB940621FB4A6EB65EF973 /* PcmAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PcmAudio.swift; sourceTree = "<group>"; };
 		192BDFFDDCEB40D99202B5FA /* PttSystemChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PttSystemChannel.swift; sourceTree = "<group>"; };
@@ -65,6 +67,7 @@
 				16E23F7C15ED41CEA58AD898 /* AppDelegate.swift */,
 				A410BBC92023441E94BF2D00 /* Models.swift */,
 				9DFE5787606444AC9636EE71 /* ApiClient.swift */,
+				C3A1E5F00D2B4C6E8F9A1B22 /* KeychainStore.swift */,
 				FD7416CAC51046D285F15260 /* WebSocketClient.swift */,
 				D0EB940621FB4A6EB65EF973 /* PcmAudio.swift */,
 				192BDFFDDCEB40D99202B5FA /* PttSystemChannel.swift */,
@@ -161,6 +164,7 @@
 				BEEEA699759F477EA77E53C7 /* AppDelegate.swift in Sources */,
 				488B52EA640E43D9A1E3073E /* Models.swift in Sources */,
 				B89053D088C84B36B133B189 /* ApiClient.swift in Sources */,
+				C3A1E5F00D2B4C6E8F9A1B21 /* KeychainStore.swift in Sources */,
 				15C947C19C7F4A96871ED177 /* WebSocketClient.swift in Sources */,
 				F496AB35F05B4FA09BC5D573 /* PcmAudio.swift in Sources */,
 				8A0467919C644A36984FF279 /* PttSystemChannel.swift in Sources */,

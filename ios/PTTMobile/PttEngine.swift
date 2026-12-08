@@ -68,7 +68,8 @@ final class PttEngine: NSObject, ObservableObject, WebSocketClientDelegate, CLLo
             return v.isEmpty ? "DEMO" : v
         }()
         username = defaults.string(forKey: "username") ?? ""
-        token = defaults.string(forKey: "token") ?? ""
+        token = KeychainStore.migrate("token", from: defaults)
+        _ = KeychainStore.migrate("pttPushToken", from: defaults)
         shareLoc = defaults.bool(forKey: "shareLoc")
         super.init()
         ws.delegate = self
@@ -122,7 +123,7 @@ final class PttEngine: NSObject, ObservableObject, WebSocketClientDelegate, CLLo
         do {
             let result = try await ApiClient.shared.login(baseUrl: serverUrl, username: username, password: pendingPassword, org: org)
             token = result.token
-            defaults.set(token, forKey: "token")
+            KeychainStore.set(token, for: "token")
             pendingPassword = ""
             connect()
         } catch {
@@ -166,7 +167,7 @@ final class PttEngine: NSObject, ObservableObject, WebSocketClientDelegate, CLLo
         audio.stopEngine()
         if clearAuth {
             token = ""
-            defaults.removeObject(forKey: "token")
+            KeychainStore.remove("token"); defaults.removeObject(forKey: "token")
         }
         conn = "off"
         connText = clearAuth ? "已登出" : "未連線"
@@ -442,7 +443,7 @@ final class PttEngine: NSObject, ObservableObject, WebSocketClientDelegate, CLLo
         }
         if authFailed || code == 4001 || code == 4003 {
             conn = "off"; connText = "請重新登入"; talks = [:]
-            if authFailed { token = ""; defaults.removeObject(forKey: "token") }
+            if authFailed { token = ""; KeychainStore.remove("token"); defaults.removeObject(forKey: "token") }
             return
         }
         let base = min(10.0, pow(1.6, Double(retry)))
@@ -474,7 +475,7 @@ final class PttEngine: NSObject, ObservableObject, WebSocketClientDelegate, CLLo
         case "auth_failed":
             authFailed = true
             token = ""
-            defaults.removeObject(forKey: "token")
+            KeychainStore.remove("token"); defaults.removeObject(forKey: "token")
             internalStop(sendStop: false, viaSystem: false)
             ws.close()
             conn = "off"; connText = "請重新登入"
@@ -691,7 +692,7 @@ final class PttEngine: NSObject, ObservableObject, WebSocketClientDelegate, CLLo
 
     private func notePushToken(_ data: Data) {
         let hex = data.map { String(format: "%02x", $0) }.joined()
-        defaults.set(hex, forKey: "pttPushToken")
+        KeychainStore.set(hex, for: "pttPushToken")
         let chId = channelId
         let uuid = chId.map { ChannelUUID.uuid(forChannelId: $0).uuidString }
         let url = serverUrl

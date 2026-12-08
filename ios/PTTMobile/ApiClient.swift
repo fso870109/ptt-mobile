@@ -92,13 +92,13 @@ final class ApiClient {
     }
 
     func previewInvite(baseUrl: String, code: String) async throws -> [String: Any] {
-        let json = try await request(baseUrl: baseUrl, method: "GET", path: "/api/invites/" + code, body: nil, token: nil)
+        let json = try await request(baseUrl: baseUrl, method: "POST", path: "/api/invites/lookup", body: ["code": code], token: nil)
         guard let inv = json["invite"] as? [String: Any] else { throw ApiError.decode }
         return inv
     }
 
     func acceptInvite(baseUrl: String, token: String, code: String) async throws -> [String: Any] {
-        let json = try await request(baseUrl: baseUrl, method: "POST", path: "/api/invites/" + code + "/accept", body: [:], token: token)
+        let json = try await request(baseUrl: baseUrl, method: "POST", path: "/api/invites/accept", body: ["code": code], token: token)
         return (json["channel"] as? [String: Any]) ?? json
     }
 
@@ -113,11 +113,11 @@ final class ApiClient {
 
     static func parseInviteCode(_ raw: String) -> String? {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let url = URL(string: s), let c = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "code" })?.value, !c.isEmpty {
-            return c
-        }
+        // 新格式 /join#code=XXXX（# 後面）、舊格式 /join?code=XXXX、或直接輸入邀請碼
         if s.range(of: "^[A-Za-z0-9_-]{8,24}$", options: .regularExpression) != nil { return s }
-        return nil
+        guard let r = s.range(of: "[#?&]code=[A-Za-z0-9_-]{8,24}(?=[&#]|$)", options: .regularExpression) else { return nil }
+        let code = s[r].split(separator: "=", maxSplits: 1).last.map(String.init) ?? ""
+        return code.isEmpty ? nil : code
     }
 
     func deleteAccount(baseUrl: String, token: String, password: String) async throws {
