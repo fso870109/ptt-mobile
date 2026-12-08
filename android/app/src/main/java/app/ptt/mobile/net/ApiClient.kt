@@ -119,13 +119,14 @@ class ApiClient(private val http: OkHttpClient = defaultClient()) {
         }
     }
 
+    // 邀請碼放在 POST 內文（不放網址），避免出現在伺服器或 CDN 的存取紀錄
     fun previewInvite(baseUrl: String, code: String): JSONObject {
-        val json = request(baseUrl, "GET", "/api/invites/$code", null, null)
+        val json = request(baseUrl, "POST", "/api/invites/lookup", JSONObject().put("code", code), null)
         return json.optJSONObject("invite") ?: json
     }
 
     fun acceptInvite(baseUrl: String, token: String, code: String): JSONObject {
-        return request(baseUrl, "POST", "/api/invites/$code/accept", JSONObject(), token)
+        return request(baseUrl, "POST", "/api/invites/accept", JSONObject().put("code", code), token)
     }
 
     fun createInvite(baseUrl: String, token: String, channelId: String, kind: String, hours: Int?, uses: Int?): JSONObject {
@@ -170,14 +171,14 @@ class ApiClient(private val http: OkHttpClient = defaultClient()) {
     }
 
     companion object {
+        /** 從邀請連結或純邀請碼取出邀請碼。支援新格式 /join#code=XXXX 與舊格式 /join?code=XXXX */
         fun parseInviteCode(raw: String): String? {
             val s = raw.trim()
-            try {
-                val uri = android.net.Uri.parse(s)
-                uri.getQueryParameter("code")?.takeIf { it.isNotBlank() }?.let { return it }
-            } catch (_: Exception) {}
-            return if (s.matches(Regex("[A-Za-z0-9_-]{8,24}"))) s else null
+            if (s.matches(CODE_RE)) return s
+            val m = Regex("[#?&]code=([A-Za-z0-9_-]{8,24})(?:[&#]|$)").find(s) ?: return null
+            return m.groupValues[1]
         }
+        private val CODE_RE = Regex("[A-Za-z0-9_-]{8,24}")
 
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(25, TimeUnit.SECONDS)

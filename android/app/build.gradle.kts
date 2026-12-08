@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "app.ptt.mobile"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.ptt.mobile"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 9
-        versionName = "0.5.3"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "0.5.4"
     }
 
     val ksPath = System.getenv("GEELO_KEYSTORE_FILE")

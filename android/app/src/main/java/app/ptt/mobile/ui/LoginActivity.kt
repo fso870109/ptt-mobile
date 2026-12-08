@@ -39,6 +39,7 @@ class LoginActivity : AppCompatActivity() {
             return
         }
         setContentView(R.layout.activity_login)
+        Insets.apply(this)
         server = findViewById(R.id.serverUrl)
         company = findViewById(R.id.company)
         user = findViewById(R.id.username)

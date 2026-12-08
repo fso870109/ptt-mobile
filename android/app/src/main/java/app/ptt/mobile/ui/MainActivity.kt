@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import app.ptt.mobile.R
 import app.ptt.mobile.engine.PttEngine
 import app.ptt.mobile.model.Alert
+import app.ptt.mobile.model.ChatMessage
 import app.ptt.mobile.model.Target
 import app.ptt.mobile.net.ApiClient
 import app.ptt.mobile.PttApp
@@ -123,6 +124,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             return
         }
         setContentView(R.layout.activity_main)
+        Insets.apply(this)
         bindViews()
         setupUi()
         engine.addListener(this)
@@ -484,8 +486,51 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         b.show()
     }
 
+    // 訊息清單：只在換對話或清單被重設時整個重畫；平常新訊息只加在最後，
+    // 並且只有原本就看著最底下（或是自己送的）才自動捲到底。狀態更新（有人講話等）不會再重建整個清單。
+    private var renderedConv: String? = null
+    private var renderedIds: List<String> = emptyList()
+
+    private fun messageView(m: ChatMessage, s: PttEngine.UiState): View {
+        val v = layoutInflater.inflate(R.layout.item_message, messageList, false)
+        val who = if (m.from == s.me?.id) "我" else m.fromName
+        val kind = when (m.kind) {
+            "photo" -> "照片"
+            "caption" -> "字幕"
+            else -> "文字"
+        }
+        v.findViewById<TextView>(R.id.msgMeta).text = "$who · $kind"
+        val textView = v.findViewById<TextView>(R.id.msgText)
+        if (m.text.isNullOrBlank()) textView.visibility = View.GONE else textView.text = m.text
+        val img = v.findViewById<ImageView>(R.id.msgPhoto)
+        val pid = m.photoId
+        if (m.kind == "photo" && !pid.isNullOrBlank()) {
+            img.visibility = View.VISIBLE
+            bindPhoto(img, pid)
+        }
+        return v
+    }
+
     private fun renderMessages(s: PttEngine.UiState) {
+        val conv = s.target?.conv()
+        val ids = s.messages.map { it.id }
+        if (conv == renderedConv && ids == renderedIds && (ids.isNotEmpty() || messageList.childCount > 0)) return
+        val scroll = messageList.parent as? android.widget.ScrollView
+        val atBottom = scroll == null || scroll.getChildAt(0) == null ||
+            scroll.scrollY + scroll.height >= scroll.getChildAt(0).height - dp(60)
+        val prefix = conv == renderedConv && renderedIds.isNotEmpty() && renderedIds.size <= ids.size &&
+            ids.subList(0, renderedIds.size) == renderedIds
+        if (prefix) {
+            val added = s.messages.subList(renderedIds.size, s.messages.size)
+            for (m in added) messageList.addView(messageView(m, s))
+            renderedIds = ids
+            if (atBottom || added.any { it.from == s.me?.id }) scroll?.post { scroll.fullScroll(View.FOCUS_DOWN) }
+            return
+        }
+        val switched = conv != renderedConv
         messageList.removeAllViews()
+        renderedConv = conv
+        renderedIds = ids
         if (s.messages.isEmpty()) {
             val empty = layoutInflater.inflate(R.layout.item_row, messageList, false)
             empty.findViewById<TextView>(R.id.title).text = "這個對話還沒有文字或照片"
@@ -493,29 +538,8 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             messageList.addView(empty)
             return
         }
-        for (m in s.messages) {
-            val v = layoutInflater.inflate(R.layout.item_message, messageList, false)
-            val who = if (m.from == s.me?.id) "我" else m.fromName
-            val kind = when (m.kind) {
-                "photo" -> "照片"
-                "caption" -> "字幕"
-                else -> "文字"
-            }
-            v.findViewById<TextView>(R.id.msgMeta).text = "$who · $kind"
-            val textView = v.findViewById<TextView>(R.id.msgText)
-            if (m.text.isNullOrBlank()) {
-                textView.visibility = View.GONE
-            } else {
-                textView.text = m.text
-            }
-            val img = v.findViewById<ImageView>(R.id.msgPhoto)
-            val pid = m.photoId
-            if (m.kind == "photo" && !pid.isNullOrBlank()) {
-                img.visibility = View.VISIBLE
-                bindPhoto(img, pid)
-            }
-            messageList.addView(v)
-        }
+        for (m in s.messages) messageList.addView(messageView(m, s))
+        if (switched || atBottom) scroll?.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun bindPhoto(iv: ImageView, photoId: String) {
@@ -688,6 +712,15 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             setOnCheckedChangeListener { _, on -> engine.prefs.cueTones = on; if (on) engine.cue("permit") }
         }
         root.addView(cueBox)
+        val hwBox = android.widget.CheckBox(this).apply {
+            text = "實體對講鍵（工業對講手機的側邊按鍵）\n一般手機不用開；開啟後會接收手機廠商送來的按鍵訊號"
+            textSize = 16f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
+            minHeight = dp(48)
+            isChecked = engine.prefs.hwPttKey
+            setOnCheckedChangeListener { _, on -> engine.prefs.hwPttKey = on; PttService.refreshHwKey(this@MainActivity) }
+        }
+        root.addView(hwBox)
         val dataBox = android.widget.CheckBox(this).apply {
             text = "省流量（壓縮聲音，行動網路用量少約 93%）\n" + engine.codecText
             textSize = 16f

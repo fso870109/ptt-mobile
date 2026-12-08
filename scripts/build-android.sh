@@ -9,8 +9,8 @@ if [ ! -x "$JAVA_HOME/bin/java" ]; then
   echo "找不到 JDK 17，請設定 JAVA_HOME" >&2
   exit 1
 fi
-if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
-  echo "找不到 Android SDK platform 34，請設定 ANDROID_HOME" >&2
+if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
+  echo "找不到 Android SDK platform 36，請設定 ANDROID_HOME" >&2
   exit 1
 fi
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > "$ROOT/android/local.properties"

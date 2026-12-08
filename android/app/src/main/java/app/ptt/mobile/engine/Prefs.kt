@@ -20,9 +20,28 @@ class Prefs(ctx: Context) {
         get() = p.getString("username", "") ?: ""
         set(v) { p.edit().putString("username", v).apply() }
 
+    // 登入 token：加密後存在 "token_enc"（見 TokenCrypto）。舊版的明文 "token" 第一次讀到時自動轉成加密並刪除。
+    // Keystore 壞掉的少數手機才退回明文，避免使用者無法登入。
+    @Volatile private var tokenCache: String? = null
     var token: String
-        get() = p.getString("token", "") ?: ""
-        set(v) { p.edit().putString("token", v).apply() }
+        get() {
+            tokenCache?.let { return it }
+            val enc = p.getString("token_enc", null)
+            if (enc != null) {
+                val v = try { app.ptt.mobile.security.TokenCrypto.decrypt(enc) } catch (_: Exception) { "" }
+                if (v.isNotEmpty()) { tokenCache = v; return v }
+            }
+            val plain = p.getString("token", "") ?: ""
+            if (plain.isNotEmpty()) token = plain // 轉成加密
+            return plain
+        }
+        set(v) {
+            tokenCache = v
+            if (v.isEmpty()) { p.edit().remove("token").remove("token_enc").apply(); return }
+            val enc = try { app.ptt.mobile.security.TokenCrypto.encrypt(v) } catch (_: Exception) { null }
+            if (enc != null) p.edit().putString("token_enc", enc).remove("token").apply()
+            else p.edit().putString("token", v).remove("token_enc").apply()
+        }
 
     var channel: String
         get() = p.getString("channel", "") ?: ""
@@ -51,8 +70,14 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("cueTones", true)
         set(v) { p.edit().putBoolean("cueTones", v).apply() }
 
+    /** 實體對講鍵（工業對講手機的側鍵廣播）：預設關閉。開啟後才接收其他 App 送來的按鍵廣播。 */
+    var hwPttKey: Boolean
+        get() = p.getBoolean("hwPttKey", false)
+        set(v) { p.edit().putBoolean("hwPttKey", v).apply() }
+
     fun clearSession() {
-        p.edit().remove("token").apply()
+        tokenCache = ""
+        p.edit().remove("token").remove("token_enc").apply()
     }
 
     companion object {

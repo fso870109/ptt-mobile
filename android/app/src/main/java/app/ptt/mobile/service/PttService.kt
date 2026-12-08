@@ -42,6 +42,23 @@ class PttService : Service(), PttEngine.Listener {
         engine.addListener(this)
         startAsForeground()
         engine.connect()
+        updateHwKeyReceiver()
+    }
+
+    // ---- 實體對講鍵（工業手機側鍵廣播）：使用者開啟才註冊 ----
+    private var hwReceiver: PttButtonReceiver? = null
+    fun updateHwKeyReceiver() {
+        val want = engine.prefs.hwPttKey
+        if (want && hwReceiver == null) {
+            val r = PttButtonReceiver()
+            val f = android.content.IntentFilter().apply { PttButtonReceiver.ACTIONS.forEach { addAction(it) } }
+            // 側鍵廣播是手機廠商的系統程式送的（別的 App），所以必須 EXPORTED
+            androidx.core.content.ContextCompat.registerReceiver(this, r, f, androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+            hwReceiver = r
+        } else if (!want && hwReceiver != null) {
+            try { unregisterReceiver(hwReceiver) } catch (_: Exception) {}
+            hwReceiver = null
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -59,6 +76,7 @@ class PttService : Service(), PttEngine.Listener {
                 stopSelf()
             }
             ACTION_CONNECT -> engine.connect()
+            ACTION_HW_KEY -> updateHwKeyReceiver()
         }
         if (!startedFg) startAsForeground()
         return START_STICKY
@@ -67,6 +85,8 @@ class PttService : Service(), PttEngine.Listener {
     override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onDestroy() {
+        hwReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+        hwReceiver = null
         engine.removeListener(this)
         mediaSession?.isActive = false
         mediaSession?.release()
@@ -295,6 +315,7 @@ class PttService : Service(), PttEngine.Listener {
         const val ACTION_VOX_OFF = "app.ptt.mobile.VOX_OFF"
         const val ACTION_STOP = "app.ptt.mobile.STOP"
         const val ACTION_CONNECT = "app.ptt.mobile.CONNECT"
+        const val ACTION_HW_KEY = "app.ptt.mobile.HW_KEY"
 
         fun start(ctx: Context) {
             val i = Intent(ctx, PttService::class.java).setAction(ACTION_CONNECT)
@@ -303,6 +324,11 @@ class PttService : Service(), PttEngine.Listener {
 
         fun stop(ctx: Context) {
             ctx.startService(Intent(ctx, PttService::class.java).setAction(ACTION_STOP))
+        }
+
+        /** 設定改了「實體對講鍵」後通知服務重新註冊／取消 */
+        fun refreshHwKey(ctx: Context) {
+            try { ctx.startService(Intent(ctx, PttService::class.java).setAction(ACTION_HW_KEY)) } catch (_: Exception) {}
         }
     }
 }

@@ -878,7 +878,10 @@ class PttEngine private constructor(private val app: Context) {
                 publish(state.copy(alerts = state.alerts.filter { it.id != id }, toast = "✅ 警報已由 $by 解除"))
                 listeners.forEach { it.onAlertEnd(id, by) }
             }
-            "error" -> toast(m.optString("msg").ifBlank { m.optString("code") })
+            "error" -> {
+                if (m.optString("code") == "too_many_connections") tooMany = true
+                toast(m.optString("msg").ifBlank { m.optString("code") })
+            }
             "chat" -> {
                 val msgObj = m.optJSONObject("message") ?: return
                 val msg = JsonX.chat(msgObj)
@@ -937,6 +940,8 @@ class PttEngine private constructor(private val app: Context) {
         }
     }
 
+    @Volatile private var tooMany = false
+
     private fun onDisco(code: Int, reason: String) {
         main.removeCallbacks(pingTick)
         EventLog.add("ws", "close code=$code $reason")
@@ -950,7 +955,10 @@ class PttEngine private constructor(private val app: Context) {
             publish(state.copy(conn = "off", connText = "請重新登入", talks = emptyMap(), authLost = true))
             return
         }
-        val base = min(10_000.0, 1000 * 1.6.pow(retry.toDouble()))
+        // 同一帳號同時太多連線，伺服器關掉了這條：等 1 分鐘再連，避免和其他裝置互踢
+        val many = tooMany || code == 4009
+        tooMany = false
+        val base = if (many) 60_000.0 else min(10_000.0, 1000 * 1.6.pow(retry.toDouble()))
         val delay = (base * (0.7 + Math.random() * 0.6)).toLong()
         retry += 1
         publish(state.copy(conn = "off", connText = "已斷線，${(delay / 1000)} 秒後重連", talks = emptyMap()))

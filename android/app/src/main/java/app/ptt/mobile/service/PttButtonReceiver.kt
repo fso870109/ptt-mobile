@@ -9,6 +9,7 @@ import app.ptt.mobile.engine.PttEngine
 
 /**
  * Catches OEM walkie-talkie PTT button broadcasts when the app / service is alive.
+ * 只在使用者開啟「實體對講鍵」時由 PttService 動態註冊（Manifest 裡 exported=false、沒有 intent-filter）。
  * 只接受明確的「按下／放開」；不明格式不再當成切換，避免被其他 App 遠端開麥克風。
  */
 class PttButtonReceiver : BroadcastReceiver() {
@@ -44,6 +45,22 @@ class PttButtonReceiver : BroadcastReceiver() {
                 }
             }
         }
+    }
+
+    companion object {
+        /** 各家工業對講手機的側鍵廣播 */
+        val ACTIONS = listOf(
+            "android.intent.action.PTT_BUTTON",
+            "android.intent.action.PTT_BUTTON_DOWN",
+            "android.intent.action.PTT_BUTTON_UP",
+            "com.android.action.PTT_BUTTON",
+            "com.kodiak.intent.action.PTT_BUTTON",
+            "com.sonim.intent.action.PTT_KEY_DOWN",
+            "com.sonim.intent.action.PTT_KEY_UP",
+            "com.sonim.action.PTT_BUTTON",
+            "com.cta.intent.action.PTT_BUTTON",
+            "android.intent.action.ACTION_PTT",
+        )
     }
 
     private fun key(intent: Intent): KeyEvent? = if (Build.VERSION.SDK_INT >= 33) {

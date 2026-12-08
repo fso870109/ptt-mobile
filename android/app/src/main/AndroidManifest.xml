@@ -27,7 +27,8 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Ptt">
+        android:theme="@style/Theme.Ptt"
+        android:enableOnBackInvokedCallback="true">
 
         <activity
             android:name=".ui.LoginActivity"
@@ -51,21 +52,10 @@
             android:foregroundServiceType="microphone|mediaPlayback|location"
             android:stopWithTask="false" />
 
+        <!-- 實體對講鍵：不再在這裡公開接收任何 App 的廣播。
+             使用者在設定開啟「實體對講鍵」後，才由對講服務動態註冊（PttButtonReceiver.ACTIONS）。 -->
         <receiver
             android:name=".service.PttButtonReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.PTT_BUTTON" />
-                <action android:name="android.intent.action.PTT_BUTTON_DOWN" />
-                <action android:name="android.intent.action.PTT_BUTTON_UP" />
-                <action android:name="com.android.action.PTT_BUTTON" />
-                <action android:name="com.kodiak.intent.action.PTT_BUTTON" />
-                <action android:name="com.sonim.intent.action.PTT_KEY_DOWN" />
-                <action android:name="com.sonim.intent.action.PTT_KEY_UP" />
-                <action android:name="com.sonim.action.PTT_BUTTON" />
-                <action android:name="com.cta.intent.action.PTT_BUTTON" />
-                <action android:name="android.intent.action.ACTION_PTT" />
-            </intent-filter>
-        </receiver>
+            android:exported="false" />
     </application>
 </manifest>
