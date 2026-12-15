@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/green" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="@color/ring2" /></shape></item>
+    <item android:left="12dp" android:top="12dp" android:right="12dp" android:bottom="12dp"><shape android:shape="oval"><solid android:color="@color/ring1" /></shape></item>
+    <item android:left="24dp" android:top="24dp" android:right="24dp" android:bottom="24dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="70%p" android:centerX="0.32" android:centerY="0.28" android:startColor="@color/primary_light" android:endColor="@color/primary_dark" />
+            <stroke android:width="4dp" android:color="#D9FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

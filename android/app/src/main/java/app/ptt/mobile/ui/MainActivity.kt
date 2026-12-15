@@ -347,9 +347,9 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         connText.text = s.connText
         connDot.setBackgroundResource(
             when (s.conn) {
-                "on" -> R.drawable.bg_ptt
-                "wait" -> R.drawable.bg_ptt_busy
-                else -> R.drawable.bg_ptt_listen
+                "on" -> R.drawable.bg_dot_on
+                "wait" -> R.drawable.bg_dot_wait
+                else -> R.drawable.bg_dot_off
             }
         )
         meName.text = s.me?.let { it.displayName + if (it.role == "admin") "（管理員）" else "" } ?: ""
@@ -535,6 +535,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             val empty = layoutInflater.inflate(R.layout.item_row, messageList, false)
             empty.findViewById<TextView>(R.id.title).text = "這個對話還沒有文字或照片"
             empty.findViewById<TextView>(R.id.meta).text = "在下方輸入後按「送出」，或點「照片」上傳（約 200KB 以內）"
+            empty.findViewById<View>(R.id.rowChevron).visibility = View.GONE
             messageList.addView(empty)
             return
         }
@@ -681,7 +682,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             for ((m, b) in buttons) {
                 b.isSelected = m == cur
                 b.alpha = if (m == cur) 1f else 0.75f
-                b.setBackgroundResource(if (m == cur) R.drawable.bg_input else R.drawable.bg_card)
+                b.setBackgroundResource(if (m == cur) R.drawable.bg_selected else R.drawable.bg_card)
                 b.text = (if (m == cur) "● " else "○ ") + modes.first { it.first == m }.second + "\n" + modes.first { it.first == m }.third
             }
             voxBox.visibility = if (cur == "vox") View.VISIBLE else View.GONE
