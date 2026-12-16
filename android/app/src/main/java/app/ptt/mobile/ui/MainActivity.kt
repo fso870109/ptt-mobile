@@ -689,10 +689,10 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         }
         for ((m, _, _) in modes) {
             val b = TextView(this).apply {
-                textSize = 17f
+                textSize = 15f
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
                 setPadding(dp(14), dp(14), dp(14), dp(14))
-                minHeight = dp(64)
+                minHeight = dp(52)
                 gravity = Gravity.CENTER_VERTICAL
                 setOnClickListener {
                     engine.setTalkMode(m)
@@ -706,7 +706,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         }
         val cueBox = android.widget.CheckBox(this).apply {
             text = "提示音（可以講時嗶一聲、對方講完嘟一聲）"
-            textSize = 16f
+            textSize = 15f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
             minHeight = dp(48)
             isChecked = engine.prefs.cueTones
@@ -715,7 +715,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         root.addView(cueBox)
         val hwBox = android.widget.CheckBox(this).apply {
             text = "實體對講鍵（工業對講手機的側邊按鍵）\n一般手機不用開；開啟後會接收手機廠商送來的按鍵訊號"
-            textSize = 16f
+            textSize = 15f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
             minHeight = dp(48)
             isChecked = engine.prefs.hwPttKey
@@ -724,7 +724,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         root.addView(hwBox)
         val dataBox = android.widget.CheckBox(this).apply {
             text = "省流量（壓縮聲音，行動網路用量少約 93%）\n" + engine.codecText
-            textSize = 16f
+            textSize = 15f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
             minHeight = dp(48)
             isChecked = engine.prefs.saveData
@@ -753,7 +753,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         meterText.text = thrText()
         val test = TextView(this).apply {
             text = "測試麥克風音量"
-            textSize = 16f
+            textSize = 15f
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setBackgroundResource(R.drawable.bg_card)

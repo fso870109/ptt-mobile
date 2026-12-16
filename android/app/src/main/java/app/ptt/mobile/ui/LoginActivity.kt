@@ -156,7 +156,7 @@ class LoginActivity : AppCompatActivity() {
 object BioUi {
     fun bigDialog(a: AppCompatActivity, title: String, msg: String): AlertDialog.Builder {
         val pad = (20 * a.resources.displayMetrics.density).toInt()
-        val tv = TextView(a).apply { text = msg; textSize = 18f; setLineSpacing(0f, 1.25f); setPadding(pad, pad / 2, pad, 0) }
+        val tv = TextView(a).apply { text = msg; textSize = 15f; setLineSpacing(0f, 1.25f); setPadding(pad, pad / 2, pad, 0) }
         return AlertDialog.Builder(a).setTitle(title).setView(tv)
     }
 

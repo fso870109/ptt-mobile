@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:text="未連線"
             android:textColor="@color/text"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
             android:textColor="@color/text"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -51,7 +51,7 @@
             android:paddingEnd="10dp"
             android:text="設定"
             android:textColor="@color/sky"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -63,7 +63,7 @@
             android:paddingEnd="10dp"
             android:text="登出"
             android:textColor="@color/sky"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -74,7 +74,7 @@
         android:background="@color/sos"
         android:padding="12dp"
         android:textColor="@android:color/white"
-        android:textSize="18sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
@@ -82,7 +82,7 @@
     <LinearLayout
         android:id="@+id/tabs"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="48dp"
         android:layout_marginStart="12dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="12dp"
@@ -99,7 +99,7 @@
             android:gravity="center"
             android:text="頻道"
             android:textColor="@color/tab_text"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -111,7 +111,7 @@
             android:gravity="center"
             android:text="成員"
             android:textColor="@color/tab_text"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -123,7 +123,7 @@
             android:gravity="center"
             android:text="私訊"
             android:textColor="@color/tab_text"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -135,7 +135,7 @@
             android:gravity="center"
             android:text="訊息"
             android:textColor="@color/tab_text"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -147,7 +147,7 @@
             android:gravity="center"
             android:text="位置"
             android:textColor="@color/tab_text"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -195,7 +195,7 @@
                     android:paddingBottom="8dp"
                     android:text="目前頻道的線上成員，點一下即可私人對講"
                     android:textColor="@color/text"
-                    android:textSize="16sp" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:id="@+id/memberList"
@@ -215,7 +215,7 @@
                     android:paddingBottom="8dp"
                     android:text="其他線上的人"
                     android:textColor="@color/text"
-                    android:textSize="16sp" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:id="@+id/otherList"
@@ -266,20 +266,20 @@
 
                 <TextView
                     android:id="@+id/sendPhoto"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_soft_circle"
                     android:gravity="center"
                     android:text="照片"
                     android:textColor="@color/sky"
-                    android:textSize="15sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <EditText
                     android:id="@+id/chatInput"
                     android:layout_width="0dp"
-                    android:layout_height="56dp"
+                    android:layout_height="46dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_input"
                     android:hint="輸入文字訊息…"
@@ -288,12 +288,12 @@
                     android:paddingEnd="14dp"
                     android:textColor="@color/text"
                     android:textColorHint="@color/muted"
-                    android:textSize="18sp" />
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/sendChat"
                     android:layout_width="wrap_content"
-                    android:layout_height="56dp"
+                    android:layout_height="46dp"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_send"
                     android:gravity="center"
@@ -301,7 +301,7 @@
                     android:paddingEnd="20dp"
                     android:text="送出"
                     android:textColor="@android:color/white"
-                    android:textSize="19sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
@@ -322,7 +322,7 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
                     android:gravity="center_vertical"
-                    android:minHeight="64dp"
+                    android:minHeight="52dp"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
                     android:paddingEnd="12dp">
@@ -333,7 +333,7 @@
                         android:layout_height="wrap_content"
                         android:text="分享我的位置與電量"
                         android:textColor="@color/text"
-                        android:textSize="18sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -345,7 +345,7 @@
                     android:layout_marginBottom="8dp"
                     android:text="未分享"
                     android:textColor="@color/muted"
-                    android:textSize="16sp" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:id="@+id/locList"
@@ -373,7 +373,7 @@
             android:maxLines="1"
             android:text="尚未加入頻道"
             android:textColor="@color/text"
-            android:textSize="21sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
@@ -387,7 +387,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="3dp"
             android:textColor="@color/badge_text"
-            android:textSize="14sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
@@ -400,7 +400,7 @@
             android:paddingEnd="4dp"
             android:text="← 回到頻道"
             android:textColor="@color/sky"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
@@ -414,7 +414,7 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:textColor="@color/amber"
-        android:textSize="17sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <TextView
@@ -429,7 +429,7 @@
         android:paddingEnd="16dp"
         android:paddingBottom="6dp"
         android:textColor="@color/text"
-        android:textSize="17sp"
+        android:textSize="15sp"
         android:visibility="gone" />
 
     <!-- 大圓形對講鍵（外圈兩層淡藍光暈） -->
@@ -474,7 +474,7 @@
     <TextView
         android:id="@+id/modeChip"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
+        android:layout_height="38dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="4dp"
         android:background="@drawable/bg_chip"
@@ -483,7 +483,7 @@
         android:paddingEnd="20dp"
         android:text="講話方式：按住講話 ⚙"
         android:textColor="@color/text"
-        android:textSize="17sp"
+        android:textSize="14sp"
         android:textStyle="bold" />
 
     <TextView
@@ -496,12 +496,12 @@
         android:paddingEnd="16dp"
         android:text="這裡還沒有人說話"
         android:textColor="@color/muted"
-        android:textSize="15sp" />
+        android:textSize="13sp" />
 
     <TextView
         android:id="@+id/sosBtn"
         android:layout_width="match_parent"
-        android:layout_height="62dp"
+        android:layout_height="50dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="16dp"
@@ -510,13 +510,13 @@
         android:gravity="center"
         android:text="🚨 長按 2 秒發出緊急警報"
         android:textColor="@android:color/white"
-        android:textSize="21sp"
+        android:textSize="16sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/dispatchBtn"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="48dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="16dp"
@@ -529,7 +529,7 @@
         android:paddingEnd="24dp"
         android:text="呼叫調度台"
         android:textColor="@android:color/white"
-        android:textSize="20sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
