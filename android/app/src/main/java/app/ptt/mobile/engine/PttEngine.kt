@@ -1040,7 +1040,7 @@ class PttEngine private constructor(private val app: Context) {
         if (pressing) return copy(pttMode = "requesting", pttLabel = if (locked) "🔒 鎖定中，等待發言權…" else "連線中…", lastTalkText = lastText)
         val idle = when (talkMode) {
             "lock" -> "點一下開始講\n長按也能講"
-            "vox" -> if (voxArmed) "🎧 聲控待命中\n點一下關閉" else "點一下開啟聲控\n長按可直接講"
+            "vox" -> if (voxArmed) "🎧 聲控待命中\n點一下關閉" else "點一下開聲控\n長按直接講"
             else -> "按住講話"
         }
         val label = when {
