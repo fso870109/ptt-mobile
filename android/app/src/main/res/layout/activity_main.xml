@@ -127,18 +127,6 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tabChat"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/bg_tab"
-            android:gravity="center"
-            android:text="訊息"
-            android:textColor="@color/tab_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
             android:id="@+id/tabLoc"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -237,74 +225,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
         </ScrollView>
-
-        <LinearLayout
-            android:id="@+id/panelChat"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1">
-
-                <LinearLayout
-                    android:id="@+id/messageList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </ScrollView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/sendPhoto"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_soft_circle"
-                    android:gravity="center"
-                    android:text="照片"
-                    android:textColor="@color/sky"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/chatInput"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_pill_input"
-                    android:hint="輸入文字訊息…"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:paddingStart="18dp"
-                    android:paddingEnd="14dp"
-                    android:textColor="@color/text"
-                    android:textColorHint="@color/muted"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/sendChat"
-                    android:layout_width="wrap_content"
-                    android:layout_height="46dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_send"
-                    android:gravity="center"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
-                    android:text="送出"
-                    android:textColor="@android:color/white"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
 
         <ScrollView
             android:id="@+id/panelLoc"

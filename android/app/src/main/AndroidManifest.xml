@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -18,6 +19,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- 0.5.8：移除相依套件（ZXing 掃描、AndroidX）帶進來、但本 App 不需要的硬體宣告，
+         避免商店誤判裝置需求。相機本身仍保留（掃描邀請 QR Code）。 -->
+    <uses-feature android:name="android.hardware.camera.autofocus" tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera.flash" tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera.front" tools:node="remove" />
+    <uses-feature android:name="android.hardware.screen.landscape" tools:node="remove" />
+    <uses-feature android:name="android.hardware.wifi" tools:node="remove" />
 
     <application
         android:name=".PttApp"
@@ -57,5 +65,12 @@
         <receiver
             android:name=".service.PttButtonReceiver"
             android:exported="false" />
+
+        <!-- 0.5.8：ZXing 掃描畫面預設鎖橫向，會讓 APK 多出 screen.landscape 硬體宣告。
+             改成 fullSensor（跟著手機方向），直向、橫向都能掃邀請 QR Code。 -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
     </application>
 </manifest>

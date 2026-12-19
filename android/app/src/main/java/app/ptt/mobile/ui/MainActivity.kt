@@ -3,8 +3,6 @@ package app.ptt.mobile.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,7 +12,6 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -25,7 +22,6 @@ import androidx.core.content.ContextCompat
 import app.ptt.mobile.R
 import app.ptt.mobile.engine.PttEngine
 import app.ptt.mobile.model.Alert
-import app.ptt.mobile.model.ChatMessage
 import app.ptt.mobile.model.Target
 import app.ptt.mobile.net.ApiClient
 import app.ptt.mobile.PttApp
@@ -60,15 +56,11 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
     private lateinit var panelChannels: View
     private lateinit var panelMembers: View
     private lateinit var panelDms: View
-    private lateinit var panelChat: View
     private lateinit var panelLoc: View
     private lateinit var tabChannels: TextView
     private lateinit var tabMembers: TextView
     private lateinit var tabDms: TextView
-    private lateinit var tabChat: TextView
     private lateinit var tabLoc: TextView
-    private lateinit var messageList: LinearLayout
-    private lateinit var chatInput: EditText
     private lateinit var captionBanner: TextView
     private lateinit var dispatchBtn: TextView
     private lateinit var targetLabel: TextView
@@ -87,19 +79,6 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
     private val permLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { startServiceAndBind() }
-
-    private val photoCache = HashMap<String, Bitmap>()
-    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        thread {
-            try {
-                val bytes = ImageCompressor.compress(this, uri)
-                engine.uploadPhoto(bytes)
-            } catch (e: Exception) {
-                runOnUiThread { Toast.makeText(this, "照片上傳失敗：${e.message}", Toast.LENGTH_LONG).show() }
-            }
-        }
-    }
 
     private var pendingReportShot: ByteArray? = null
     private var reportShotLabel: TextView? = null
@@ -199,15 +178,11 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         panelChannels = findViewById(R.id.panelChannels)
         panelMembers = findViewById(R.id.panelMembers)
         panelDms = findViewById(R.id.panelDms)
-        panelChat = findViewById(R.id.panelChat)
         panelLoc = findViewById(R.id.panelLoc)
         tabChannels = findViewById(R.id.tabChannels)
         tabMembers = findViewById(R.id.tabMembers)
         tabDms = findViewById(R.id.tabDms)
-        tabChat = findViewById(R.id.tabChat)
         tabLoc = findViewById(R.id.tabLoc)
-        messageList = findViewById(R.id.messageList)
-        chatInput = findViewById(R.id.chatInput)
         captionBanner = findViewById(R.id.captionBanner)
         dispatchBtn = findViewById(R.id.dispatchBtn)
         targetLabel = findViewById(R.id.targetLabel)
@@ -240,7 +215,7 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
         }
         val tabs = listOf(
             tabChannels to panelChannels, tabMembers to panelMembers,
-            tabDms to panelDms, tabChat to panelChat, tabLoc to panelLoc
+            tabDms to panelDms, tabLoc to panelLoc
         )
         fun select(sel: TextView) {
             for ((tab, panel) in tabs) {
@@ -249,20 +224,13 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
                 panel.visibility = if (on) View.VISIBLE else View.GONE
             }
             if (sel === tabLoc) engine.requestLocs()
-            if (sel === tabChat) engine.loadMessagesFor(engine.state.target?.conv())
         }
         tabChannels.setOnClickListener { select(tabChannels) }
         tabMembers.setOnClickListener { select(tabMembers) }
         tabDms.setOnClickListener { select(tabDms) }
-        tabChat.setOnClickListener { select(tabChat) }
         tabLoc.setOnClickListener { select(tabLoc) }
         select(tabChannels)
 
-        findViewById<TextView>(R.id.sendChat).setOnClickListener {
-            engine.sendChat(chatInput.text.toString())
-            chatInput.setText("")
-        }
-        findViewById<TextView>(R.id.sendPhoto).setOnClickListener { pickImage.launch("image/*") }
         dispatchBtn.setOnClickListener {
             if (engine.state.dispatchId != null && engine.state.dispatchStatus.contains("等候")) engine.cancelDispatch()
             else engine.callDispatch()
@@ -436,7 +404,6 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             }
         }.ifEmpty { listOf(Triple(if (s.me?.role == "admin") "還沒有人分享位置" else "同頻道還沒有人分享位置", "", {})) })
 
-        renderMessages(s)
 
         if (s.alerts.isEmpty()) {
             alertBanner.visibility = View.GONE
@@ -484,77 +451,6 @@ class MainActivity : AppCompatActivity(), PttEngine.Listener {
             b.setNegativeButton(if (mine) "取消我的警報" else "解除警報") { _, _ -> engine.resolveAlert(a.id) }
         }
         b.show()
-    }
-
-    // 訊息清單：只在換對話或清單被重設時整個重畫；平常新訊息只加在最後，
-    // 並且只有原本就看著最底下（或是自己送的）才自動捲到底。狀態更新（有人講話等）不會再重建整個清單。
-    private var renderedConv: String? = null
-    private var renderedIds: List<String> = emptyList()
-
-    private fun messageView(m: ChatMessage, s: PttEngine.UiState): View {
-        val v = layoutInflater.inflate(R.layout.item_message, messageList, false)
-        val who = if (m.from == s.me?.id) "我" else m.fromName
-        val kind = when (m.kind) {
-            "photo" -> "照片"
-            "caption" -> "字幕"
-            else -> "文字"
-        }
-        v.findViewById<TextView>(R.id.msgMeta).text = "$who · $kind"
-        val textView = v.findViewById<TextView>(R.id.msgText)
-        if (m.text.isNullOrBlank()) textView.visibility = View.GONE else textView.text = m.text
-        val img = v.findViewById<ImageView>(R.id.msgPhoto)
-        val pid = m.photoId
-        if (m.kind == "photo" && !pid.isNullOrBlank()) {
-            img.visibility = View.VISIBLE
-            bindPhoto(img, pid)
-        }
-        return v
-    }
-
-    private fun renderMessages(s: PttEngine.UiState) {
-        val conv = s.target?.conv()
-        val ids = s.messages.map { it.id }
-        if (conv == renderedConv && ids == renderedIds && (ids.isNotEmpty() || messageList.childCount > 0)) return
-        val scroll = messageList.parent as? android.widget.ScrollView
-        val atBottom = scroll == null || scroll.getChildAt(0) == null ||
-            scroll.scrollY + scroll.height >= scroll.getChildAt(0).height - dp(60)
-        val prefix = conv == renderedConv && renderedIds.isNotEmpty() && renderedIds.size <= ids.size &&
-            ids.subList(0, renderedIds.size) == renderedIds
-        if (prefix) {
-            val added = s.messages.subList(renderedIds.size, s.messages.size)
-            for (m in added) messageList.addView(messageView(m, s))
-            renderedIds = ids
-            if (atBottom || added.any { it.from == s.me?.id }) scroll?.post { scroll.fullScroll(View.FOCUS_DOWN) }
-            return
-        }
-        val switched = conv != renderedConv
-        messageList.removeAllViews()
-        renderedConv = conv
-        renderedIds = ids
-        if (s.messages.isEmpty()) {
-            val empty = layoutInflater.inflate(R.layout.item_row, messageList, false)
-            empty.findViewById<TextView>(R.id.title).text = "這個對話還沒有文字或照片"
-            empty.findViewById<TextView>(R.id.meta).text = "在下方輸入後按「送出」，或點「照片」上傳（約 200KB 以內）"
-            empty.findViewById<View>(R.id.rowChevron).visibility = View.GONE
-            messageList.addView(empty)
-            return
-        }
-        for (m in s.messages) messageList.addView(messageView(m, s))
-        if (switched || atBottom) scroll?.post { scroll.fullScroll(View.FOCUS_DOWN) }
-    }
-
-    private fun bindPhoto(iv: ImageView, photoId: String) {
-        photoCache[photoId]?.let { iv.setImageBitmap(it); return }
-        thread {
-            try {
-                val bytes = ApiClient().getPhoto(engine.prefs.serverUrl, engine.prefs.token, photoId)
-                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@thread
-                photoCache[photoId] = bmp
-                runOnUiThread { iv.setImageBitmap(bmp) }
-            } catch (_: Exception) {
-                runOnUiThread { iv.visibility = View.GONE }
-            }
-        }
     }
 
     private fun renderRows(parent: LinearLayout, rows: List<Triple<String, String, () -> Unit>>) {

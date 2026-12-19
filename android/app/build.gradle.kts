@@ -11,8 +11,8 @@ android {
         applicationId = "app.ptt.mobile"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.5.7"
+        versionCode = 14
+        versionName = "0.5.8"
     }
 
     val ksPath = System.getenv("GEELO_KEYSTORE_FILE")
@@ -62,6 +62,8 @@ android {
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // 0.5.8：拿掉協程除錯用的中繼資料檔
+        resources.excludes += "DebugProbesKt.bin"
     }
 }
 
